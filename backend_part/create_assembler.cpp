@@ -62,7 +62,7 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
                     (name_struct -> name_array)[current_node -> left_node -> data.words].offset = *offset;
                     (*offset)++;
                 }
-                fprintf(file, "POP [BX + %d]", (name_struct -> name_array)[current_node -> left_node -> data.words].offset);
+                fprintf(file, "POP [BX + %d]\n", (name_struct -> name_array)[current_node -> left_node -> data.words].offset);
             }
         }
         else if (op == T_IF)
@@ -126,7 +126,7 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
             fprintf(file, "PUSH BX\n");
             fprintf(file, "PUSH BX\n");
             fprintf(file, "PUSH %lld\n", *offset);
-            fprintf(file, "ADD\n POP BX\n");
+            fprintf(file, "ADD\nPOP BX\n");
             fprintf(file, "CALL :%s\n", (name_struct -> name_array)[current_node -> left_node -> data.words].data);
             fprintf(file, "POP BX\n");
             fprintf(file, "PUSH AX\n");
@@ -136,9 +136,9 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
             if (current_node -> left_node != NULL)
             {
                 error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
-                fprintf(file, "POP AX");
+                fprintf(file, "POP AX\n");
             }
-            fprintf(file, "RET");
+            fprintf(file, "RET\n");
         }
     }
     else if (current_node -> type == NODE_CONST)

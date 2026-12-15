@@ -28,3 +28,88 @@ NAME_ARRAY
 END OF OUR MESSAGE
 *************************
 
+
+*************************
+MEET ERROR IN YOUR PROGRAMM READ ALL INFORMATION DOWN
+*************************
+Error code: [0] : Everything is T_OK called in: (null):0 in function: (null) : (null):0
+
+YOUR tree: tree_t tree = [0000001dcd1ff9d0] created by main():
+root_pointer = 00000172866124a0
+NAME_ARRAY
+сальхов     функция
+щербакова     переменная
+
+
+*************************
+END OF OUR MESSAGE
+*************************
+
+
+*************************
+MEET ERROR IN YOUR PROGRAMM READ ALL INFORMATION DOWN
+*************************
+Error code: [0] : Everything is T_OK called in: (null):0 in function: (null) : (null):0
+
+YOUR tree: tree_t tree = [00000061e2bffdb0] created by main():
+root_pointer = 00000216719a24a0
+NAME_ARRAY
+сальхов     функция
+щербакова     переменная
+
+
+*************************
+END OF OUR MESSAGE
+*************************
+
+
+*************************
+MEET ERROR IN YOUR PROGRAMM READ ALL INFORMATION DOWN
+*************************
+Error code: [0] : Everything is T_OK called in: (null):0 in function: (null) : (null):0
+
+YOUR tree: tree_t tree = [0000007f98bffad0] created by main():
+root_pointer = 0000022767cc24a0
+NAME_ARRAY
+сальхов     функция
+щербакова     переменная
+
+
+*************************
+END OF OUR MESSAGE
+*************************
+
+
+*************************
+MEET ERROR IN YOUR PROGRAMM READ ALL INFORMATION DOWN
+*************************
+Error code: [0] : Everything is T_OK called in: (null):0 in function: (null) : (null):0
+
+YOUR tree: tree_t tree = [000000604ffffbc0] created by main():
+root_pointer = 0000018e093924a0
+NAME_ARRAY
+сальхов     функция
+щербакова     переменная
+
+
+*************************
+END OF OUR MESSAGE
+*************************
+
+
+*************************
+MEET ERROR IN YOUR PROGRAMM READ ALL INFORMATION DOWN
+*************************
+Error code: [0] : Everything is T_OK called in: (null):0 in function: (null) : (null):0
+
+YOUR tree: tree_t tree = [00000032defff7d0] created by main():
+root_pointer = 000001d7cef124a0
+NAME_ARRAY
+сальхов     функция
+щербакова     переменная
+
+
+*************************
+END OF OUR MESSAGE
+*************************
+

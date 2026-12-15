@@ -1,4 +1,4 @@
-g++ -g -DTREE_USE_INT -DTREE_DEBUG main.cpp main_functions.cpp create_assembler.cpp ..\dump.cpp -o backend.exe ^
+g++ -g -DTREE_USE_INT -DTREE_DEBUG main.cpp main_functions.cpp create_assembler.cpp get_tree.cpp ..\dump.cpp -o backend.exe ^
 -finput-charset=UTF-8 -fexec-charset=UTF-8 -Wshadow -Winit-self -Wredundant-decls -Wcast-align -Wfloat-equal -Winline -Wunreachable-code ^
 -Wmissing-declarations -Wno-redundant-tags -Wmissing-include-dirs -Wswitch-enum -Wswitch-default -Weffc++ -Wmain -Wextra -Wall -g -pipe ^
 -fexceptions -Wcast-qual -Wconversion -Wctor-dtor-privacy -Wempty-body -Wformat-security -Wformat=2 -Wignored-qualifiers ^
