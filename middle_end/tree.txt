@@ -1,0 +1,1 @@
+ (KEY 5 (FUNC сальхов (KEY 17 (CONST 105 nil nil) (KEY 17 (CONST 6 nil nil) nil)) (KEY 4 (KEY 3 (VAR щербакова nil nil) (CONST 5 nil nil)) (KEY 4 (KEY 7 nil nil) nil))) nil)
