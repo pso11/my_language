@@ -213,4 +213,12 @@ int get_name(const char* data, name_table_t* name_table)
     return -1;
 }
 
-
+int no_or_empty_file_created(const char* file_name)
+{
+    struct stat buff = {};
+    if (stat(file_name, &buff) == -1)
+        return 1;
+    else if (buff.st_size == 0)
+        return 1;
+    else return 0;
+}

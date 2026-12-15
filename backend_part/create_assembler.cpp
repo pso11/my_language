@@ -166,12 +166,3 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
     return error_status;
 }
 
-int get_name(const char* data, name_table_t* name_table)
-{
-    for (int i = 0; i < name_table -> size; i++)
-    {
-        if (strcmp(data, (name_table -> name_array)[i].data) == 0)
-            return i;
-    }
-    return -1;
-}
