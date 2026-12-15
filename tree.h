@@ -41,7 +41,8 @@ enum key_words_e
     T_RPAREN = 15,
     T_RBRACE = 16,
     T_COMMA  = 17,
-    T_DOLLAR = 18
+    T_DOLLAR = 18,
+    T_SQRT   = 19
 };
 
 enum node_type_e
@@ -135,5 +136,6 @@ const key_words_t key_words_array[] =
     {")",                    ")",     T_RPAREN},
     {"}",                    "}",     T_RBRACE},
     {",",                    ",",     T_COMMA},
-    {"$",                    "$",     T_DOLLAR}
+    {"$",                    "$",     T_DOLLAR},
+    {"sqrt",                 "sqrt",  T_SQRT}
 };

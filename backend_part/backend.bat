@@ -5,5 +5,4 @@ g++ -g -DTREE_USE_INT -DTREE_DEBUG main.cpp main_functions.cpp create_assembler.
 -Wlogical-op -Wno-missing-field-initializers -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wsign-promo ^
 -Wstack-usage=8192 -Wstrict-aliasing -Wstrict-null-sentinel -Wtype-limits -Wwrite-strings -Werror=vla -Wno-redundant-tags ^
 -D_EJUDGE_CLIENT_SIDE
-
 .\backend.exe ..\middle_end\tree.txt
