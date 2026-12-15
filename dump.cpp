@@ -139,7 +139,7 @@ void fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* name_stru
 {
     if (current_node -> type == NODE_VAR || current_node -> type == NODE_FUNC)
         fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#b8a6e8\", color = \"%s\", shape = doublecircle, label = \" "
-                            "%d\"];\n", current_node, penwidth, label_color, stroke_color, (current_node -> data).words);
+                            "%s\"];\n", current_node, penwidth, label_color, stroke_color, (name_struct -> name_array)[(current_node -> data).words].data);
     else if (current_node -> type == NODE_KEY)
         fprintf(file,  "   \"%p\" [style = filled, fontsize = %lg, fontcolor = \"%s\", fillcolor = \"#b1efd1\", color = \"%s\", shape = doublecircle, label = \" "
                             "%s\"];\n", current_node, penwidth, label_color, stroke_color, key_words_array[(current_node -> data).key_words].real_data);

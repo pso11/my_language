@@ -39,7 +39,7 @@ lang_error_t fprintf_tree(FILE* file, tree_node_t* current_node, name_table_t* n
         return T_NULL_NODE_GIVEN;
 
     fprintf(file, " (");
-    fprintf_node(file, current_node, name_struct);
+    fprintf_type_data(file, current_node, name_struct);
     if (current_node -> left_node)  fprintf_tree(file, current_node -> left_node, name_struct);
     else fprintf(file, " nil");
     if (current_node -> right_node) fprintf_tree(file, current_node -> right_node, name_struct);
@@ -49,7 +49,7 @@ lang_error_t fprintf_tree(FILE* file, tree_node_t* current_node, name_table_t* n
     return error_status;
 }
 
-void fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* name_struct)
+void fprintf_type_data(FILE* file, tree_node_t* current_node, name_table_t* name_struct)
 {
     if (current_node -> type == NODE_CONST)
         fprintf(file, "CONST %d", current_node -> data.digit);

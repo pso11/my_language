@@ -40,7 +40,7 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
     {
         case NODE_KEY:
         {
-            key_words_e op = current_node -> data.key_words;
+            key_words_e op = (current_node -> data).key_words;
             switch(op)
             {
                 case T_ADD:   error_status = assembler_functions(file, current_node, name_struct, offset, op);
@@ -69,7 +69,6 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
                               break;
             }
             break;
-            if (error_status) return error_status;
         }
         case NODE_CONST: fprintf(file, "PUSH %" TREE_SPECIFICATOR "\n", current_node -> data.digit);
                          break;
@@ -88,11 +87,16 @@ lang_error_t assembler_func_body(FILE* file, tree_node_t* current_node, name_tab
     fprintf(file, ":%s\n", (name_struct -> name_array)[current_node -> data.words].data);
 
     tree_node_t* node = current_node -> left_node;
+    printf("%d>>>>>>>>>>>\n", (node -> data).key_words);
     for (size_t i = 0; node != NULL; i++)
     {
-        (name_struct -> name_array)[node -> left_node -> data.words].offset = *offset;
-        (*offset)++;
-        node = node -> left_node;
+        if (node -> left_node)
+        {
+            (name_struct -> name_array)[(node -> left_node -> data).words].offset = *offset;
+            (*offset)++;
+            node = node -> left_node;
+        }
+        else break;
     }
 
     for (int i = *offset - 1; i >= 0; i--)

@@ -11,5 +11,6 @@ lang_error_t create_one_node(tree_node_t** node_to_create, const char* type_buff
 lang_error_t link_nodes(tree_t* tree, tree_node_t* node_pointer, tree_node_t* current_node);
 lang_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer, const char* type_buffer);
 int get_name(const char* data, name_table_t* name_table);
+int no_or_empty_file_created(const char* file_name);
 
 const int MAX_DATA_LEN = 100;

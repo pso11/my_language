@@ -42,8 +42,6 @@ lang_error_t get_tree(const char* file_name, tree_t* tree, name_table_t* name_st
         return error_status;
     }
 
-    tree_dump(tree, name_struct);
-
     error_status = grammar_analysis(token_struct, tree, name_struct);
     if (error_status)
     {
@@ -114,3 +112,23 @@ size_t define_file_size(const char* file_name)
     return buff.st_size;
 }
 
+tree_node_t* get_token(token_t* token_struct, size_t idx)
+{
+    if (idx >= token_struct -> capacity)
+    {
+        tree_node_t* temp = (tree_node_t*)realloc(token_struct -> token_array,  (token_struct -> capacity * 2) * sizeof(tree_node_t));
+        if (temp == NULL)
+            return NULL;
+
+        token_struct -> token_array = temp;
+        token_struct -> capacity = token_struct -> capacity * 2;
+
+        for (size_t i = 0; i < token_struct -> capacity; i++)
+        {
+            (token_struct -> token_array)[i].left_node = NULL;
+            (token_struct -> token_array)[i].right_node = NULL;
+        }
+    }
+
+    return &(token_struct -> token_array)[idx];
+}

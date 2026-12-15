@@ -94,6 +94,6 @@ void delete_name_struct(name_table_t* name_struct)
 {
     for (size_t i = 0; i < name_struct -> size; i++)
         free((char*)(name_struct -> name_array)[i].data);
-    free(name_struct);
+    free(name_struct -> name_array);
 }
 

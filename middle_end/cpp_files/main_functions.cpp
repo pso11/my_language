@@ -7,7 +7,7 @@
 
 #include "../h_files/main.h"
 #include "../../dump.h"
-#include "../../get_tree.h"
+#include "../h_files/get_tree.h"
 
 lang_error_t tree_init(tree_t* tree)
 {

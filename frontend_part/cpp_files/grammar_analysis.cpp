@@ -22,8 +22,6 @@ lang_error_t grammar_analysis(token_t* token_struct, tree_t* tree, name_table_t*
     int tok_pos = 0;
     tree -> tree_root = get_G(token_struct, &tok_pos);
 
-    tree_dump(tree, name_struct);
-
     return error_status;
 }
 
