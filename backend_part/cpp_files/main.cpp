@@ -4,11 +4,11 @@
 #include <locale.h>
 #include <windows.h>
 
-#include "get_tree.h"
-#include "main.h"
-#include "create_assembler.h"
-#include "../dump.h"
-#include "../tree.h"
+#include "../h_files/get_tree.h"
+#include "../h_files/main.h"
+#include "../h_files/create_assembler.h"
+#include "../../dump.h"
+#include "../../tree.h"
 
 int main(const int argc, const char* argv[])
 {
@@ -29,9 +29,7 @@ int main(const int argc, const char* argv[])
     error_status = get_tree(argv[1], &tree, &name_struct);
     ASSERT(tree, error_status);
 
-    tree_dump(&tree, &name_struct);
-
-    error_status = create_assembler("assembler.asm", &tree, &name_struct);
+    error_status = create_assembler(argv[2], argv[3],  &tree, &name_struct);
     ASSERT(tree, error_status);
 
     error_status = destroy_everything(&tree, &name_struct);

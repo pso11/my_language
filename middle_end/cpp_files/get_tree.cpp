@@ -40,7 +40,7 @@ lang_error_t get_tree(const char* file_name, tree_t* tree, name_table_t* name_st
     fclose(file);
 
     size_t buffer_position = 0;
-    error_status = fill_tree_structure(tree -> tree_root, tree, tree_buffer, &buffer_position);
+    error_status = fill_tree_structure(&(tree -> tree_root), tree_buffer, &buffer_position);
     if (error_status)
     {
         FILL_DBG(error_status);
@@ -72,87 +72,53 @@ size_t define_file_size(const char* file_name)
     return buff.st_size;
 }
 
-lang_error_t fill_tree_structure(tree_node_t* current_node, tree_t* tree, const char* tree_buffer, size_t* buffer_position)
+lang_error_t fill_tree_structure(tree_node_t** current_node, const char* tree_buffer, size_t* buffer_position)
 {
     lang_error_t error_status = T_OK;
 
-    while (tree_buffer[*buffer_position] == ' ')
-        (*buffer_position)++;
+    while (tree_buffer[*buffer_position] == ' ')  (*buffer_position)++;
 
-    int temp_increment = 0;
     if (tree_buffer[*buffer_position] == '(')
     {
-        char type_buffer[MAX_DATA_LEN] = {};
-        char* data_buffer = (char*)calloc(MAX_DATA_LEN, sizeof(char));
-        sscanf(tree_buffer + *buffer_position + 1, "%s %s%n", type_buffer, data_buffer, &temp_increment);
-        (*buffer_position) += temp_increment + 2;
+        error_status = create_one_node(current_node, tree_buffer, buffer_position);
+        if (error_status) return error_status;
 
-        tree_node_t* node_pointer = 0;
-        error_status = create_one_node(&node_pointer, type_buffer, data_buffer, tree, current_node);
-        if (error_status)
-        {
-            FILL_DBG(error_status);
-            return error_status;
-        }
+        error_status = fill_tree_structure(&((*current_node) -> left_node), tree_buffer, buffer_position);
+        if (error_status) return error_status;
 
-        error_status = fill_tree_structure(node_pointer, tree, tree_buffer, buffer_position);
-        if (error_status)
-        {
-            FILL_DBG(error_status);
-            return error_status;
-        }
+        error_status = fill_tree_structure(&((*current_node) -> right_node), tree_buffer, buffer_position);
+        if (error_status) return error_status;
 
-        error_status = fill_tree_structure(node_pointer, tree, tree_buffer, buffer_position);
-        if (error_status)
-        {
-            FILL_DBG(error_status);
-            return error_status;
-        }
+        while (tree_buffer[*buffer_position] == ' ')  (*buffer_position)++;
 
         if (tree_buffer[*buffer_position] == ')')
             *buffer_position += 1;
     }
     else if (tree_buffer[*buffer_position] == 'n')
+    {
+        *current_node = NULL;
         *buffer_position += 3;
+    }
 
     return error_status;
 }
 
-lang_error_t create_one_node(tree_node_t** node_to_create, const char* type_buffer, const char* data_buffer, tree_t* tree, tree_node_t* current_node)
+lang_error_t create_one_node(tree_node_t** node_to_create, const char* tree_buffer, size_t* buffer_position)
 {
     lang_error_t error_status = T_OK;
 
-    *node_to_create = (tree_node_t*)calloc(1, sizeof(tree_node_t));
-    if (*node_to_create == NULL)
-        return T_NULL_POINT_FROM_CALLOC;
+    char type_buffer[MAX_DATA_LEN] = {}; int temp_increment = 0;
+    char* data_buffer = (char*)calloc(MAX_DATA_LEN, sizeof(char));
+    sscanf(tree_buffer + *buffer_position + 1, "%s %s%n", type_buffer, data_buffer, &temp_increment);
+    (*buffer_position) += temp_increment + 2;
 
-    error_status = link_nodes(tree, *node_to_create, current_node);
-    if (error_status)
-        return error_status;
+    *node_to_create = (tree_node_t*)calloc(1, sizeof(tree_node_t));
+    if (*node_to_create == NULL) return T_NULL_POINT_FROM_CALLOC;
 
     error_status = fill_node(*node_to_create, data_buffer, type_buffer);
-    if (error_status)
-        return error_status;
+    if (error_status) return error_status;
 
     return error_status;
-}
-
-lang_error_t link_nodes(tree_t* tree, tree_node_t* node_pointer, tree_node_t* current_node)
-{
-    if (tree == NULL)
-        return T_NULL_POINT_ON_STRUCT;
-
-    if (tree -> tree_root == NULL)
-        tree -> tree_root = node_pointer;
-    else
-    {
-        if (current_node -> left_node == NULL)
-            current_node -> left_node = node_pointer;
-        else
-            current_node -> right_node = node_pointer;
-    }
-
-    return T_OK;
 }
 
 lang_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer, const char* type_buffer)
@@ -183,6 +149,12 @@ lang_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer, const
             (name_table -> name_array)[table_pos].type = NODE_VAR;
             name_table -> size++;
         }
+        else if (table_pos == -2)
+        {
+            free((char*)data_buffer);
+            return T_NULL_POINT_FROM_CALLOC;
+        }
+        else free((char*)data_buffer);
 
         node_pointer -> data.words = table_pos;
     }
@@ -197,6 +169,7 @@ lang_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer, const
             (name_table -> name_array)[table_pos].type = NODE_FUNC;
             name_table -> size++;
         }
+        else free((char*)data_buffer);
 
         node_pointer -> data.words = table_pos;
     }
@@ -205,12 +178,41 @@ lang_error_t fill_node(tree_node_t* node_pointer, const char* data_buffer, const
 
 int get_name(const char* data, name_table_t* name_table)
 {
+    lang_error_t error_status = T_OK;
+
+    error_status = check_name_size(name_table);
+    if (error_status) return -2;
+
     for (int i = 0; i < name_table -> size; i++)
     {
         if (strcmp(data, (name_table -> name_array)[i].data) == 0)
             return i;
     }
     return -1;
+}
+
+
+lang_error_t check_name_size(name_table_t* name_struct)
+{
+    if (name_struct == NULL) return T_NULL_POINT_ON_STRUCT;
+
+    if (name_struct -> size + 1 >= name_struct -> capacity)
+    {
+        name_t* temp = (name_t*)realloc(name_struct -> name_array,  (name_struct -> capacity * 2) * sizeof(name_t));
+        if (temp == NULL) return T_NULL_POINT_FROM_CALLOC;
+
+        name_struct -> name_array = temp;
+        name_struct -> capacity = name_struct -> capacity * 2;
+
+        for (size_t i = name_struct -> size; i < name_struct -> capacity; i++)
+        {
+            (name_struct -> name_array)[i].data = NULL;
+            (name_struct -> name_array)[i].type = (node_type_e)0;
+            (name_struct -> name_array)[i].offset = 0;
+        }
+    }
+
+    return T_OK;
 }
 
 int no_or_empty_file_created(const char* file_name)

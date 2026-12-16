@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../error_codes.h"
-#include "../tree.h"
+#include "../../error_codes.h"
+#include "../../tree.h"
 
 lang_error_t tree_init(tree_t* tree);
 lang_error_t destroy_everything(tree_t* tree, name_table_t* name_struct);

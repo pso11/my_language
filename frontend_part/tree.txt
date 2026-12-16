@@ -1,1 +1,0 @@
- (KEY 5 (FUNC лутц nil (KEY 4 (KEY 3 (VAR щербакова nil nil) (KEY 9 (CONST 5 nil nil) (CONST 6 nil nil))) (KEY 4 (KEY 3 (VAR трусова nil nil) (CONST 7 nil nil)) (KEY 4 (KEY 7 (KEY 9 (VAR щербакова nil nil) (VAR трусова nil nil)) nil) nil)))) nil)

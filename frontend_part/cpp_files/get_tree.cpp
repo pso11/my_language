@@ -73,25 +73,6 @@ lang_error_t token_struct_init(token_t* token_struct, size_t token_array_capacit
     return error_status;
 }
 
-lang_error_t name_struct_init(name_table_t* name_struct, size_t name_array_capacity)
-{
-    lang_error_t error_status = T_OK;
-
-    if (name_struct == NULL)
-        return T_NULL_POINT_ON_STRUCT;
-    if (name_array_capacity <= 0)
-        return T_WRONG_CAPACITY;
-
-    name_struct -> name_array = (name_t*)calloc(name_array_capacity, sizeof(name_t));
-    if (name_struct -> name_array == NULL)
-        return T_NULL_POINT_FROM_CALLOC;
-
-    name_struct -> capacity = name_array_capacity;
-    name_struct -> size = 0;
-
-    return error_status;
-}
-
 char* create_file_buffer(const char* file_name, FILE* file)
 {
     size_t file_size = define_file_size(file_name);
@@ -123,7 +104,7 @@ tree_node_t* get_token(token_t* token_struct, size_t idx)
         token_struct -> token_array = temp;
         token_struct -> capacity = token_struct -> capacity * 2;
 
-        for (size_t i = 0; i < token_struct -> capacity; i++)
+        for (size_t i = token_struct -> size; i < token_struct -> capacity; i++)
         {
             (token_struct -> token_array)[i].left_node = NULL;
             (token_struct -> token_array)[i].right_node = NULL;
@@ -132,3 +113,4 @@ tree_node_t* get_token(token_t* token_struct, size_t idx)
 
     return &(token_struct -> token_array)[idx];
 }
+

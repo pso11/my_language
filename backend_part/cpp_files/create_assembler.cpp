@@ -5,17 +5,21 @@
 #include <sys\stat.h>
 #include <math.h>
 
-#include "create_assembler.h"
+#include "../h_files/create_assembler.h"
+#include "../h_files/get_tree.h"
 
 int label_num = 0;
+int call_num = 0;
 
-lang_error_t create_assembler(const char* file_name, tree_t* tree, name_table_t* name_struct)
+lang_error_t create_assembler(const char* file_name, const char* stdlib_file, tree_t* tree, name_table_t* name_struct)
 {
     lang_error_t error_status = T_OK;
 
     FILE* file = fopen(file_name, "w");
     if (file == NULL)
         return T_CANNOT_OPEN_FILE;
+
+    fprintf(file, "CALL :%s\nHLT\n", (name_struct -> name_array)[(tree -> tree_root -> left_node -> data).words].data);
 
     size_t offset = 0;
     error_status = fprintf_node(file, tree -> tree_root, name_struct, &offset);
@@ -24,8 +28,32 @@ lang_error_t create_assembler(const char* file_name, tree_t* tree, name_table_t*
         FILL_DBG(error_status);
         return error_status;
     }
-    fprintf(file, "HLT\n");
+
+    error_status = fprintf_my_stdlib(file, stdlib_file);
+    if (error_status)
+    {
+        FILL_DBG(error_status);
+        return error_status;
+    }
+
     fclose(file);
+
+    return error_status;
+}
+
+lang_error_t fprintf_my_stdlib(FILE* ass_file, const char* stdlib_file)
+{
+    lang_error_t error_status = T_OK;
+
+    FILE* file = fopen(stdlib_file, "r");
+    if (file == NULL) return T_CANNOT_OPEN_FILE;
+
+    char* file_buffer = create_file_buffer(stdlib_file, file);
+    if (file_buffer == NULL) return T_NULL_POINT_FROM_CALLOC;
+    fprintf(ass_file, "%s", file_buffer);
+
+    fclose(file);
+    free(file_buffer);
 
     return error_status;
 }
@@ -87,16 +115,11 @@ lang_error_t assembler_func_body(FILE* file, tree_node_t* current_node, name_tab
     fprintf(file, ":%s\n", (name_struct -> name_array)[current_node -> data.words].data);
 
     tree_node_t* node = current_node -> left_node;
-    printf("%d>>>>>>>>>>>\n", (node -> data).key_words);
-    for (size_t i = 0; node != NULL; i++)
+    while (node != NULL && node -> left_node != NULL)
     {
-        if (node -> left_node)
-        {
-            (name_struct -> name_array)[(node -> left_node -> data).words].offset = *offset;
-            (*offset)++;
-            node = node -> left_node;
-        }
-        else break;
+        (name_struct -> name_array)[(node -> left_node -> data).words].offset = *offset;
+        (*offset)++;
+        node = node -> left_node;
     }
 
     for (int i = *offset - 1; i >= 0; i--)
@@ -126,14 +149,15 @@ lang_error_t assembler_call(FILE* file, tree_node_t* current_node, name_table_t*
 {
     lang_error_t error_status = T_OK;
 
-    if (current_node -> right_node != NULL)
-    error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
-
     fprintf(file, "PUSH BX\n");
+
+    if (current_node -> right_node != NULL)
+        error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
+
     fprintf(file, "PUSH BX\n");
     fprintf(file, "PUSH %lld\n", *offset);
     fprintf(file, "ADD\nPOP BX\n");
-    fprintf(file, "CALL :%s\n", (name_struct -> name_array)[current_node -> left_node -> data.words].data);
+    fprintf(file, "CALL :%s\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].data);
     fprintf(file, "POP BX\n");
     fprintf(file, "PUSH AX\n");
 
@@ -166,12 +190,12 @@ lang_error_t assembler_assignment(FILE* file, tree_node_t* current_node, name_ta
 
     if (current_node -> left_node -> type == NODE_VAR)
     {
-        if ((name_struct -> name_array)[current_node -> left_node -> data.words].offset == -1)
+        if ((name_struct -> name_array)[(current_node -> left_node -> data).words].offset == -1)
         {
-            (name_struct -> name_array)[current_node -> left_node -> data.words].offset = *offset;
+            (name_struct -> name_array)[(current_node -> left_node -> data).words].offset = *offset;
             (*offset)++;
         }
-        fprintf(file, "POP [BX + %d]\n", (name_struct -> name_array)[current_node -> left_node -> data.words].offset);
+        fprintf(file, "POP [BX + %d]\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].offset);
     }
 
     return error_status;

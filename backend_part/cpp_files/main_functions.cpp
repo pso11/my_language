@@ -5,9 +5,8 @@
 #include <io.h>
 #include <sys/stat.h>
 
-#include "main.h"
-#include "../dump.h"
-#include "../tree.h"
+#include "../h_files/main.h"
+#include "../../dump.h"
 
 lang_error_t tree_init(tree_t* tree)
 {

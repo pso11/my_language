@@ -3,7 +3,7 @@
 #include <assert.h>
 #include <string.h>
 
-#include "../../tree.h"
+#include "../h_files/main.h"
 #include "../h_files/get_tree.h"
 #include "../h_files/grammar_analysis.h"
 #include "../../dump.h"
@@ -183,11 +183,6 @@ tree_node_t* get_OP(token_t* token_struct, int* tok_pos)
         else if (node -> data.key_words == T_CALL)
         {
             tree_node_t* temp = get_CALL(token_struct, tok_pos);
-
-            tree_node_t* expected_sep = get_token(token_struct, *tok_pos);
-            if ((expected_sep -> type != NODE_KEY) || (expected_sep -> data.key_words != T_SEP))
-                abort();
-            (*tok_pos)++;
             return temp;
         }
         else if (node -> data.key_words == T_SEP)
@@ -346,6 +341,7 @@ tree_node_t* get_V(token_t* token_struct, int* tok_pos)
         (name_table -> name_array)[table_pos].data = node -> data.token_id;
         name_table -> size++;
     }
+    else if (table_pos == -2) return NULL;
 
     node -> data.words = table_pos;
 
@@ -369,6 +365,11 @@ tree_node_t* get_V(token_t* token_struct, int* tok_pos)
 
 int get_name(const char* data, name_table_t* name_table)
 {
+    lang_error_t error_status = T_OK;
+
+    error_status = check_name_size(name_table);
+    if (error_status) return -2;
+
     for (int i = 0; i < name_table -> size; i++)
     {
         if (strcmp(data, (name_table -> name_array)[i].data) == 0)
