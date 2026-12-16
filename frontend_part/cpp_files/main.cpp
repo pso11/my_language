@@ -23,10 +23,10 @@ int main(const int argc, const char* argv[])
     DUMP_INIT(tree);
 
     name_table_t name_struct = {};
-    error_status = name_struct_init(&name_struct, 10);
+    error_status = name_struct_init(&name_struct, 100);
 
     token_t token_struct = {};
-    error_status = token_struct_init(&token_struct, 1);
+    error_status = token_struct_init(&token_struct, 100);
 
     error_status = tree_init(&tree);
     ASSERT(tree, error_status);
@@ -34,10 +34,8 @@ int main(const int argc, const char* argv[])
     error_status = get_tree(argv[1], &tree, &name_struct, &token_struct);
     ASSERT(tree, error_status);
 
-    error_status = save_tree("tree.txt", &tree, &name_struct);
+    error_status = save_tree(argv[2], &tree, &name_struct);
     ASSERT(tree, error_status);
-
-    tree_dump(&tree, &name_struct);
 
     error_status = destroy_everything(&tree, &name_struct);
     ASSERT(tree, error_status);

@@ -1,0 +1,227 @@
+CALL :лутц
+HLT
+:лутц
+PUSH BX
+PUSH BX
+PUSH 0
+ADD
+POP BX
+CALL :жеребьёвка
+POP BX
+PUSH AX
+POP [BX + 0]
+PUSH BX
+PUSH BX
+PUSH 1
+ADD
+POP BX
+CALL :жеребьёвка
+POP BX
+PUSH AX
+POP [BX + 1]
+PUSH BX
+PUSH BX
+PUSH 2
+ADD
+POP BX
+CALL :жеребьёвка
+POP BX
+PUSH AX
+POP [BX + 2]
+PUSH BX
+PUSH [BX + 0]
+PUSH [BX + 1]
+PUSH [BX + 2]
+PUSH BX
+PUSH 3
+ADD
+POP BX
+CALL :решить_уравнение
+POP BX
+PUSH AX
+POP AX
+RET
+:решить_уравнение
+POP [BX + 2]
+POP [BX + 1]
+POP [BX + 0]
+PUSH [BX + 0]
+PUSH 0
+JE :end_if_0 
+PUSH [BX + 1]
+PUSH [BX + 1]
+MULT
+PUSH 4
+PUSH [BX + 0]
+MULT
+PUSH [BX + 2]
+MULT
+SUBT
+POP [BX + 3]
+PUSH [BX + 3]
+PUSH 0
+JE :end_if_1 
+PUSH BX
+PUSH [BX + 3]
+PUSH BX
+PUSH 4
+ADD
+POP BX
+CALL :базовая_стоимость
+POP BX
+PUSH AX
+POP [BX + 4]
+PUSH 0
+PUSH [BX + 1]
+SUBT
+PUSH [BX + 4]
+SUBT
+PUSH 2
+PUSH [BX + 0]
+MULT
+DIV
+POP [BX + 5]
+PUSH 0
+PUSH [BX + 1]
+SUBT
+PUSH [BX + 4]
+ADD
+PUSH 2
+PUSH [BX + 0]
+MULT
+DIV
+POP [BX + 6]
+PUSH BX
+PUSH 2
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+PUSH BX
+PUSH [BX + 5]
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+PUSH BX
+PUSH [BX + 6]
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+RET
+:end_if_1 
+PUSH 0
+PUSH [BX + 1]
+SUBT
+PUSH 2
+PUSH [BX + 0]
+MULT
+DIV
+POP [BX + 5]
+PUSH BX
+PUSH 1
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+PUSH BX
+PUSH [BX + 5]
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+RET
+:end_if_0 
+PUSH [BX + 1]
+PUSH 0
+JE :end_if_2 
+PUSH 0
+PUSH [BX + 2]
+SUBT
+PUSH [BX + 1]
+DIV
+POP [BX + 5]
+PUSH BX
+PUSH 1
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+PUSH BX
+PUSH [BX + 5]
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+RET
+:end_if_2 
+PUSH [BX + 2]
+PUSH 0
+JE :end_if_3 
+PUSH BX
+PUSH 0
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+RET
+:end_if_3 
+PUSH BX
+PUSH 999
+PUSH BX
+PUSH 7
+ADD
+POP BX
+CALL :показать_оценки
+POP BX
+PUSH AX
+POP AX
+RET
+
+
+:базовая_стоимость
+SQRT
+POP AX
+RET
+
+:показать_оценки
+OUT
+RET
+
+:жеребьёвка
+IN
+POP AX
+RET

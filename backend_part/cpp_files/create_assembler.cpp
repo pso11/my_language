@@ -71,14 +71,9 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
             key_words_e op = (current_node -> data).key_words;
             switch(op)
             {
-                case T_ADD:   error_status = assembler_functions(file, current_node, name_struct, offset, op);
-                              break;
-                case T_SUB:   error_status = assembler_functions(file, current_node, name_struct, offset, op);
-                              break;
-                case T_DIV:   error_status = assembler_functions(file, current_node, name_struct, offset, op);
-                              break;
-                case T_MUL:   error_status = assembler_functions(file, current_node, name_struct, offset, op);
-                              break;
+                case T_ADD:    case T_SUB:
+                case T_DIV:    case T_MUL:   error_status = assembler_functions(file, current_node, name_struct, offset, op);
+                                         break;
                 case T_ASS:   error_status = assembler_assignment(file, current_node, name_struct, offset);
                               break;
                 case T_IF:    error_status = assembler_if(file, current_node, name_struct, offset);
@@ -87,15 +82,16 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
                               break;
                 case T_FUNC:  error_status = assembler_def(file, current_node, name_struct, offset);
                               break;
-                case T_COMMA: error_status = skip_node(file, current_node, name_struct, offset);
-                              break;
-                case T_SEP:   error_status = skip_node(file, current_node, name_struct, offset);
-                              break;
+                case T_COMMA: case T_SEP:   error_status = skip_node(file, current_node, name_struct, offset);
+                                            break;
                 case T_CALL:  error_status = assembler_call(file, current_node, name_struct, offset);
                               break;
                 case T_RET:   error_status = assembler_ret(file, current_node, name_struct, offset);
                               break;
             }
+
+            if (error_status) return error_status;
+
             break;
         }
         case NODE_CONST: fprintf(file, "PUSH %" TREE_SPECIFICATOR "\n", current_node -> data.digit);
@@ -119,7 +115,7 @@ lang_error_t assembler_func_body(FILE* file, tree_node_t* current_node, name_tab
     {
         (name_struct -> name_array)[(node -> left_node -> data).words].offset = *offset;
         (*offset)++;
-        node = node -> left_node;
+        node = node -> right_node;
     }
 
     for (int i = *offset - 1; i >= 0; i--)
@@ -266,7 +262,15 @@ lang_error_t skip_node(FILE* file, tree_node_t* current_node, name_table_t* name
     lang_error_t error_status = T_OK;
 
     if (current_node -> left_node != NULL)
-    error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
+    {
+        error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
+
+        if (current_node -> type == NODE_KEY && current_node -> data.key_words == T_SEP &&
+            current_node -> left_node -> type == NODE_KEY && current_node -> left_node -> data.key_words == T_CALL)
+        {
+            fprintf(file, "POP AX\n");
+        }
+    }
 
     if (current_node -> right_node != NULL)
         error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
