@@ -28,7 +28,6 @@ CALL :показать_оценки
 POP BX
 PUSH AX
 POP AX
-RET
 :фибоначелло
 POP [BX + 0]
 PUSH [BX + 0]

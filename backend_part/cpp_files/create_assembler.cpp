@@ -19,7 +19,7 @@ lang_error_t create_assembler(const char* file_name, const char* stdlib_file, tr
     if (file == NULL)
         return T_CANNOT_OPEN_FILE;
 
-    fprintf(file, "CALL :%s\nHLT\n", (name_struct -> name_array)[(tree -> tree_root -> left_node -> data).words].data);
+    ASM_GEN("CALL :%s\nHLT\n", (name_struct -> name_array)[(tree -> tree_root -> left_node -> data).words].data);
 
     size_t offset = 0;
     error_status = fprintf_node(file, tree -> tree_root, name_struct, &offset);
@@ -94,9 +94,9 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
 
             break;
         }
-        case NODE_CONST: fprintf(file, "PUSH %" TREE_SPECIFICATOR "\n", current_node -> data.digit);
+        case NODE_CONST: ASM_GEN("PUSH %" TREE_SPECIFICATOR "\n", current_node -> data.digit);
                          break;
-        case NODE_VAR:   fprintf(file, "PUSH [BX + %d]\n", (name_struct -> name_array)[current_node -> data.words].offset);
+        case NODE_VAR:   ASM_GEN("PUSH [BX + %d]\n", (name_struct -> name_array)[current_node -> data.words].offset);
                          break;
         case NODE_FUNC:  error_status = assembler_func_body(file, current_node, name_struct, offset);
                          break;
@@ -108,7 +108,7 @@ lang_error_t assembler_func_body(FILE* file, tree_node_t* current_node, name_tab
 {
     lang_error_t error_status = T_OK;
 
-    fprintf(file, ":%s\n", (name_struct -> name_array)[current_node -> data.words].data);
+    ASM_GEN(":%s\n", (name_struct -> name_array)[current_node -> data.words].data);
 
     tree_node_t* node = current_node -> left_node;
     while (node != NULL && node -> left_node != NULL)
@@ -119,7 +119,7 @@ lang_error_t assembler_func_body(FILE* file, tree_node_t* current_node, name_tab
     }
 
     for (int i = *offset - 1; i >= 0; i--)
-        fprintf(file, "POP [BX + %d]\n", i);
+        ASM_GEN("POP [BX + %d]\n", i);
 
     if (current_node -> right_node)
         error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
@@ -134,9 +134,9 @@ lang_error_t assembler_ret(FILE* file, tree_node_t* current_node, name_table_t* 
     if (current_node -> left_node != NULL)
     {
         error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
-        fprintf(file, "POP AX\n");
+        ASM_GEN("POP AX\n");
     }
-    fprintf(file, "RET\n");
+    ASM_GEN("RET\n");
 
     return error_status;
 }
@@ -145,17 +145,17 @@ lang_error_t assembler_call(FILE* file, tree_node_t* current_node, name_table_t*
 {
     lang_error_t error_status = T_OK;
 
-    fprintf(file, "PUSH BX\n");
+    ASM_GEN("PUSH BX\n");
 
     if (current_node -> right_node != NULL)
         error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
 
-    fprintf(file, "PUSH BX\n");
-    fprintf(file, "PUSH %lld\n", *offset);
-    fprintf(file, "ADD\nPOP BX\n");
-    fprintf(file, "CALL :%s\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].data);
-    fprintf(file, "POP BX\n");
-    fprintf(file, "PUSH AX\n");
+    ASM_GEN("PUSH BX\n");
+    ASM_GEN("PUSH %lld\n", *offset);
+    ASM_GEN("ADD\nPOP BX\n");
+    ASM_GEN("CALL :%s\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].data);
+    ASM_GEN("POP BX\n");
+    ASM_GEN("PUSH AX\n");
 
     return error_status;
 }
@@ -169,10 +169,10 @@ lang_error_t assembler_functions(FILE* file, tree_node_t* current_node, name_tab
     if (current_node -> right_node)
         error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
 
-    if (op == T_ADD)      fprintf(file, "ADD\n");
-    else if (op == T_SUB) fprintf(file, "SUBT\n");
-    else if (op == T_MUL) fprintf(file, "MULT\n");
-    else if (op == T_DIV) fprintf(file, "DIV\n");
+    if (op == T_ADD)      ASM_GEN("ADD\n");
+    else if (op == T_SUB) ASM_GEN("SUBT\n");
+    else if (op == T_MUL) ASM_GEN("MULT\n");
+    else if (op == T_DIV) ASM_GEN("DIV\n");
 
     return error_status;
 }
@@ -191,7 +191,7 @@ lang_error_t assembler_assignment(FILE* file, tree_node_t* current_node, name_ta
             (name_struct -> name_array)[(current_node -> left_node -> data).words].offset = *offset;
             (*offset)++;
         }
-        fprintf(file, "POP [BX + %d]\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].offset);
+        ASM_GEN("POP [BX + %d]\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].offset);
     }
 
     return error_status;
@@ -205,13 +205,13 @@ lang_error_t assembler_if(FILE* file, tree_node_t* current_node, name_table_t* n
     if (current_node -> left_node != NULL)
         error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
 
-    fprintf(file, "PUSH 0\n");
-    fprintf(file, "JE :end_if_%d \n", end_if);
+    ASM_GEN("PUSH 0\n");
+    ASM_GEN("JE :end_if_%d \n", end_if);
 
     if (current_node -> right_node != NULL)
         error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
 
-    fprintf(file, ":end_if_%d \n", end_if);
+    ASM_GEN(":end_if_%d \n", end_if);
 
     return error_status;
 }
@@ -223,19 +223,19 @@ lang_error_t assembler_while(FILE* file, tree_node_t* current_node, name_table_t
     int end_while = label_num++;
     int start_while = label_num++;
 
-    fprintf(file, ":while_start%d \n", start_while);
+    ASM_GEN(":while_start%d \n", start_while);
 
     if (current_node -> left_node != NULL)
         error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
 
-    fprintf(file, "PUSH 0\n");
-    fprintf(file, "JE :end_while_%d \n", end_while);
+    ASM_GEN("PUSH 0\n");
+    ASM_GEN("JE :end_while_%d \n", end_while);
 
     if (current_node -> right_node != NULL)
         error_status = fprintf_node(file, current_node -> right_node, name_struct, offset);
 
-    fprintf(file, "JMP :while_start%d \n", start_while);
-    fprintf(file, ":end_while_%d \n", end_while);
+    ASM_GEN("JMP :while_start%d \n", start_while);
+    ASM_GEN(":end_while_%d \n", end_while);
 
     return error_status;
 }
@@ -268,7 +268,7 @@ lang_error_t skip_node(FILE* file, tree_node_t* current_node, name_table_t* name
         if (current_node -> type == NODE_KEY && current_node -> data.key_words == T_SEP &&
             current_node -> left_node -> type == NODE_KEY && current_node -> left_node -> data.key_words == T_CALL)
         {
-            fprintf(file, "POP AX\n");
+            ASM_GEN("POP AX\n");
         }
     }
 

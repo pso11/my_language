@@ -92,7 +92,7 @@ lang_error_t fill_tree_structure(tree_node_t** current_node, const char* tree_bu
         while (tree_buffer[*buffer_position] == ' ')  (*buffer_position)++;
 
         if (tree_buffer[*buffer_position] == ')')
-            *buffer_position += 1;
+            (*buffer_position)++;
     }
     else if (tree_buffer[*buffer_position] == 'n')
     {
@@ -221,6 +221,9 @@ int no_or_empty_file_created(const char* file_name)
     if (stat(file_name, &buff) == -1)
         return 1;
     else if (buff.st_size == 0)
+    {
+        printf("size == 0");
         return 1;
+    }
     else return 0;
 }
