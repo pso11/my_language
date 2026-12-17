@@ -1,3 +1,5 @@
+//доп проход для двух слов в языке
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>

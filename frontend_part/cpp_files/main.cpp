@@ -1,3 +1,6 @@
+//txError
+//valgrind callgrind kcachegrind
+
 #include <TXLib.h>
 #include <stdio.h>
 #include <stdlib.h>
