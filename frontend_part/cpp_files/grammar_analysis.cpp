@@ -30,7 +30,7 @@ tree_node_t* get_G(token_t* token_struct, int* tok_pos)
     tree_node_t* tree_root = get_BODY(token_struct, tok_pos);
 
     if ((get_token(token_struct, *tok_pos) -> data).key_words != T_DOLLAR)
-        abort();
+        return(T_SYNT_ERROR);
 
     (*tok_pos)++;
 
@@ -48,7 +48,7 @@ tree_node_t* get_BODY(token_t* token_struct, int* tok_pos)
     if (node -> type == NODE_KEY && node -> data.key_words == T_FUNC)
         node -> left_node  = get_F(token_struct, tok_pos);
     else
-        abort();
+        return(T_SYNT_ERROR);
     node -> right_node = get_BODY(token_struct, tok_pos);
 
     return node;
@@ -132,14 +132,14 @@ tree_node_t* get_CALL(token_t* token_struct, int* tok_pos)
 
     tree_node_t* expected_lparen = get_token(token_struct, *tok_pos);
     if ((expected_lparen -> type != NODE_KEY) || (expected_lparen -> data.key_words != T_LPAREN))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     call_node -> right_node = get_ARG_call(token_struct, tok_pos);
 
     tree_node_t* expected_rparen = get_token(token_struct, *tok_pos);
     if ((expected_rparen -> type != NODE_KEY) || (expected_rparen -> data.key_words != T_RPAREN))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     return call_node;
@@ -151,10 +151,7 @@ tree_node_t* get_RET(token_t* token_struct, int* tok_pos)
     (*tok_pos)++;
 
     if (get_token(token_struct, *tok_pos) -> type == NODE_KEY && get_token(token_struct, *tok_pos) -> data.key_words == T_SEP)
-    {
-        (*tok_pos)++;
         return ret_node;
-    }
     ret_node -> left_node  = get_E(token_struct, tok_pos);
 
     return ret_node;
@@ -167,26 +164,26 @@ tree_node_t* get_F(token_t* token_struct, int* tok_pos)
 
     tree_node_t* expected_lparen = get_token(token_struct, *tok_pos);
     if ((expected_lparen -> type != NODE_KEY) || (expected_lparen -> data.key_words != T_LPAREN))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     new_node -> left_node = get_ARG(token_struct, tok_pos);
 
     tree_node_t* expected_rparen = get_token(token_struct, *tok_pos);
     if ((expected_rparen -> type != NODE_KEY) || (expected_rparen -> data.key_words != T_RPAREN))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     tree_node_t* expected_lbrace = get_token(token_struct, *tok_pos);
     if ((expected_lbrace -> type != NODE_KEY) || (expected_lbrace -> data.key_words != T_LBRACE))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     new_node -> right_node = get_BLK(token_struct, tok_pos);
 
    tree_node_t* expected_rbrace = get_token(token_struct, *tok_pos);
     if ((expected_rbrace -> type != NODE_KEY) || (expected_rbrace -> data.key_words != T_RBRACE))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     return new_node;
@@ -246,26 +243,26 @@ tree_node_t* get_IF_WHILE(token_t* token_struct, int* tok_pos)
 
     tree_node_t* expected_lparen = get_token(token_struct, *tok_pos);
     if ((expected_lparen -> type != NODE_KEY) || (expected_lparen -> data.key_words != T_LPAREN))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     node -> left_node = get_E(token_struct, tok_pos);
 
     tree_node_t* expected_rparen = get_token(token_struct, *tok_pos);
     if ((expected_rparen -> type != NODE_KEY) || (expected_rparen -> data.key_words != T_RPAREN))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     tree_node_t* expected_lbrace = get_token(token_struct, *tok_pos);
     if ((expected_lbrace -> type != NODE_KEY) || (expected_lbrace -> data.key_words != T_LBRACE))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     node -> right_node = get_BLK(token_struct, tok_pos);
 
     tree_node_t* expected_rbrace = get_token(token_struct, *tok_pos);
     if ((expected_rbrace -> type != NODE_KEY) || (expected_rbrace -> data.key_words != T_RBRACE))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     return node;
@@ -278,7 +275,7 @@ tree_node_t* get_A(token_t* token_struct, int* tok_pos)
 
     tree_node_t* expected_assign = get_token(token_struct, *tok_pos);
     if ((expected_assign -> type != NODE_KEY) || (expected_assign -> data.key_words != T_ASS))
-        abort();
+        return(T_SYNT_ERROR);
     (*tok_pos)++;
 
     expected_assign -> right_node = get_E(token_struct, tok_pos);

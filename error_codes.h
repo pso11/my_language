@@ -11,5 +11,6 @@ enum lang_error_t
     T_WRONG_SIZE                = 6,
     T_TREE_WITH_CYCLE           = 9,
     T_EMPTY_FILE                = 10,
-    T_WRONG_CAPACITY            = 11
+    T_WRONG_CAPACITY            = 11,
+    T_SYNT_ERROR                = 12
 };

@@ -13,3 +13,14 @@ RET
 IN
 POP AX
 RET
+
+:показать_правила
+OUTG
+RET
+
+:поплакать_в_кис_энд_край
+POP CX
+POP DX
+PUSH DX
+POP [CX + 0]
+RET

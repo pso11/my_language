@@ -1,3 +1,5 @@
+// фу-ия
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -248,7 +250,7 @@ lang_error_t assembler_def(FILE* file, tree_node_t* current_node, name_table_t* 
 
     *offset = 0;
     for (size_t i = 0; i < name_struct -> size; i++)
-        name_struct -> name_array[i].offset = -1;
+        name_struct -> name_array[i].offset = -1;      //reset_offsets
 
     if (current_node -> left_node != NULL)
         error_status = fprintf_node(file, current_node -> left_node, name_struct, offset);
@@ -269,9 +271,7 @@ lang_error_t skip_node(FILE* file, tree_node_t* current_node, name_table_t* name
 
         if (current_node -> type == NODE_KEY && current_node -> data.key_words == T_SEP &&
             current_node -> left_node -> type == NODE_KEY && current_node -> left_node -> data.key_words == T_CALL)
-        {
             ASM_GEN("POP AX\n");
-        }
     }
 
     if (current_node -> right_node != NULL)

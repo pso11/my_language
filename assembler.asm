@@ -17,7 +17,7 @@ PUSH BX
 PUSH 1
 ADD
 POP BX
-CALL :фибоначелло
+CALL :ойлер
 POP BX
 PUSH AX
 PUSH BX
@@ -28,7 +28,8 @@ CALL :показать_оценки
 POP BX
 PUSH AX
 POP AX
-:фибоначелло
+RET
+:ойлер
 POP [BX + 0]
 PUSH [BX + 0]
 PUSH 0
@@ -46,7 +47,7 @@ PUSH BX
 PUSH 1
 ADD
 POP BX
-CALL :фибоначелло
+CALL :ойлер
 POP BX
 PUSH AX
 PUSH BX
@@ -57,7 +58,7 @@ PUSH BX
 PUSH 1
 ADD
 POP BX
-CALL :фибоначелло
+CALL :ойлер
 POP BX
 PUSH AX
 ADD
@@ -82,4 +83,15 @@ RET
 :жеребьёвка
 IN
 POP AX
+RET
+
+:показать_правила
+OUTG
+RET
+
+:поплакать_в_кис_энд_край
+POP CX
+POP DX
+PUSH DX
+POP [CX + 0]
 RET
