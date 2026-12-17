@@ -65,6 +65,36 @@ tree_node_t* get_ARG(token_t* token_struct, int* tok_pos)
         return NULL;
     }
 
+    tree_node_t* arg_node = _ARG_ST(NULL, NULL);
+    arg_node -> left_node = get_E(token_struct, tok_pos);
+    tree_node_t* temp_1 = arg_node;
+    node = get_token(token_struct, *tok_pos);
+    while (node -> type == NODE_KEY && node -> data.key_words == T_COMMA)
+    {
+        (*tok_pos)++;
+        tree_node_t* temp = _ARG_ST(NULL, NULL);
+        temp -> left_node = get_E(token_struct, tok_pos);
+
+        temp_1 -> right_node = temp;
+        temp_1 = temp;
+
+        node = get_token(token_struct, *tok_pos);
+    }
+
+    return arg_node;
+}
+
+tree_node_t* get_ARG_call(token_t* token_struct, int* tok_pos)
+{
+    tree_node_t* node = get_token(token_struct, *tok_pos);
+    if (node -> type == NODE_KEY && node -> data.key_words == T_RPAREN)
+        return NULL;
+    if (node -> type == NODE_KEY && node -> data.key_words == T_VOID)
+    {
+        (*tok_pos)++;
+        return NULL;
+    }
+
     tree_node_t* arg_node = _ARG(NULL, NULL);
     arg_node -> left_node = get_E(token_struct, tok_pos);
     tree_node_t* temp_1 = arg_node;
@@ -72,13 +102,22 @@ tree_node_t* get_ARG(token_t* token_struct, int* tok_pos)
     while (node -> type == NODE_KEY && node -> data.key_words == T_COMMA)
     {
         (*tok_pos)++;
-        tree_node_t* temp = _ARG(NULL, NULL);
-        temp -> left_node = get_E(token_struct, tok_pos);
 
-        temp_1 -> right_node = temp;
-        temp_1 = temp;
-
+        tree_node_t* expr = get_E(token_struct, tok_pos); // Я просто сохранил аргумент и если вдруг вижу что запятая последняя я креплю её к ней справа
         node = get_token(token_struct, *tok_pos);
+
+        if (node -> type == NODE_KEY && node -> data.key_words == T_COMMA)
+        {
+            tree_node_t* temp = _ARG(NULL, NULL);
+            temp -> left_node = expr;
+
+            temp_1 -> right_node = temp;
+            temp_1 = temp;
+        }
+        else
+        {
+            temp_1 -> right_node = expr;
+        }
     }
 
     return arg_node;
@@ -96,7 +135,7 @@ tree_node_t* get_CALL(token_t* token_struct, int* tok_pos)
         abort();
     (*tok_pos)++;
 
-    call_node -> right_node = get_ARG(token_struct, tok_pos);
+    call_node -> right_node = get_ARG_call(token_struct, tok_pos);
 
     tree_node_t* expected_rparen = get_token(token_struct, *tok_pos);
     if ((expected_rparen -> type != NODE_KEY) || (expected_rparen -> data.key_words != T_RPAREN))
@@ -234,6 +273,7 @@ tree_node_t* get_IF_WHILE(token_t* token_struct, int* tok_pos)
 
 tree_node_t* get_A(token_t* token_struct, int* tok_pos)
 {
+
     tree_node_t* node = get_V(token_struct, tok_pos);
 
     tree_node_t* expected_assign = get_token(token_struct, *tok_pos);
@@ -244,7 +284,10 @@ tree_node_t* get_A(token_t* token_struct, int* tok_pos)
     expected_assign -> right_node = get_E(token_struct, tok_pos);
     expected_assign -> left_node = node;
 
-    return expected_assign;
+    tree_node_t* node_st = new_node(NODE_KEY, {.key_words = T_ST_VAR}, NULL, NULL);
+    node_st -> left_node = expected_assign;
+
+    return node_st;
 }
 
 tree_node_t* get_E(token_t* token_struct, int* tok_pos)

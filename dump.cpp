@@ -53,7 +53,7 @@ void tree_html_dump(const tree_t* tree, FILE* html_file, name_table_t* name_stru
     fwrite_graph_dump(tree, name_struct);
 
     char dot_cmd[MAX_PATH_LEN] = {};
-    snprintf(dot_cmd, sizeof(dot_cmd), "dot \"graphic_dump.txt\" -Tpng -o graphic_dump.png");
+    snprintf(dot_cmd, sizeof(dot_cmd), "\"\"C:\\Program Files\\Graphviz\\bin\\dot.exe\" graphic_dump.txt -Tpng -o graphic_dump.png\"");
     system(dot_cmd);
 
     fputc('\n', html_file);

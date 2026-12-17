@@ -17,6 +17,7 @@ tree_node_t* get_ARG(token_t* token_struct, int* tok_pos);
 tree_node_t* get_F(token_t* token_struct, int* tok_pos);
 tree_node_t* get_CALL(token_t* token_struct, int* tok_pos);
 tree_node_t* get_RET(token_t* token_struct, int* tok_pos);
+tree_node_t* get_ARG_call(token_t* token_struct, int* tok_pos);
 
 int get_name(const char* data, name_table_t* name_table);
 tree_node_t* new_node(node_type_e type, node_data data, tree_node_t* left_node, tree_node_t* right_node);
@@ -30,3 +31,5 @@ tree_node_t* new_node(node_type_e type, node_data data, tree_node_t* left_node, 
 #define _ARG(arg_1, arg_2)  new_node(NODE_KEY, (node_data){.key_words = T_COMMA}, arg_1, arg_2)
 #define _CALL(arg_1, arg_2) new_node(NODE_KEY, (node_data){.key_words = T_CALL}, arg_1, arg_2)
 #define _RET(arg_1, arg_2)  new_node(NODE_KEY, (node_data){.key_words = T_RET}, arg_1, arg_2)
+
+#define _ARG_ST(arg_1, arg_2)  new_node(NODE_KEY, (node_data){.key_words = T_ST_VAR}, arg_1, arg_2)

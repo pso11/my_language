@@ -76,6 +76,8 @@ lang_error_t fprintf_node(FILE* file, tree_node_t* current_node, name_table_t* n
                                          break;
                 case T_ASS:   error_status = assembler_assignment(file, current_node, name_struct, offset);
                               break;
+                case T_ST_VAR:   error_status = assembler_assignment(file, current_node -> left_node, name_struct, offset);
+                              break;
                 case T_IF:    error_status = assembler_if(file, current_node, name_struct, offset);
                               break;
                 case T_WHILE: error_status = assembler_while(file, current_node, name_struct, offset);
@@ -191,7 +193,7 @@ lang_error_t assembler_assignment(FILE* file, tree_node_t* current_node, name_ta
             (name_struct -> name_array)[(current_node -> left_node -> data).words].offset = *offset;
             (*offset)++;
         }
-        ASM_GEN("POP [BX + %d]\n", (name_struct -> name_array)[(current_node -> left_node -> data).words].offset);
+        ASM_GEN("POP [BX + %d]\n", (name_struct -> name_array)[(current_node -> left_node  -> data).words].offset);
     }
 
     return error_status;
