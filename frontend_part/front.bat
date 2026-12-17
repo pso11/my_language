@@ -5,4 +5,4 @@ g++ -DTREE_USE_INT -DTREE_DEBUG cpp_files\main.cpp cpp_files\main_functions.cpp 
 -Wlogical-op -Wno-missing-field-initializers -Wnon-virtual-dtor -Woverloaded-virtual -Wpointer-arith -Wsign-promo ^
 -Wstack-usage=8192 -Wstrict-aliasing -Wstrict-null-sentinel -Wtype-limits -Wwrite-strings -Werror=vla -Wno-redundant-tags ^
 -D_EJUDGE_CLIENT_SIDE
-.\front.exe ..\sqrt.txt tree.txt
+.\front.exe ..\fibonacchi.txt tree.txt

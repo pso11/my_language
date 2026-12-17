@@ -45,14 +45,13 @@ tree_node_t* get_BODY(token_t* token_struct, int* tok_pos)
         (node -> data.key_words == T_RBRACE || node -> data.key_words == T_DOLLAR)))
         return NULL;
 
-    tree_node_t* func_node  = _FUNC(NULL, NULL);
     if (node -> type == NODE_KEY && node -> data.key_words == T_FUNC)
-        func_node -> left_node  = get_F(token_struct, tok_pos);
+        node -> left_node  = get_F(token_struct, tok_pos);
     else
         abort();
-    func_node -> right_node = get_BODY(token_struct, tok_pos);
+    node -> right_node = get_BODY(token_struct, tok_pos);
 
-    return func_node;
+    return node;
 }
 
 tree_node_t* get_ARG(token_t* token_struct, int* tok_pos)
@@ -87,8 +86,9 @@ tree_node_t* get_ARG(token_t* token_struct, int* tok_pos)
 
 tree_node_t* get_CALL(token_t* token_struct, int* tok_pos)
 {
+    tree_node_t* call_node = get_token(token_struct, *tok_pos);
     (*tok_pos)++;
-    tree_node_t* call_node  = _CALL(NULL, NULL);
+
     call_node -> left_node  = get_V(token_struct, tok_pos);
 
     tree_node_t* expected_lparen = get_token(token_struct, *tok_pos);
@@ -108,19 +108,15 @@ tree_node_t* get_CALL(token_t* token_struct, int* tok_pos)
 
 tree_node_t* get_RET(token_t* token_struct, int* tok_pos)
 {
+    tree_node_t* ret_node = get_token(token_struct, *tok_pos);
     (*tok_pos)++;
-    tree_node_t* ret_node  = _RET(NULL, NULL);
+
     if (get_token(token_struct, *tok_pos) -> type == NODE_KEY && get_token(token_struct, *tok_pos) -> data.key_words == T_SEP)
     {
         (*tok_pos)++;
         return ret_node;
     }
     ret_node -> left_node  = get_E(token_struct, tok_pos);
-
-    tree_node_t* expected_sep = get_token(token_struct, *tok_pos);
-    if ((expected_sep -> type != NODE_KEY) || (expected_sep -> data.key_words != T_SEP))
-        abort();
-    (*tok_pos)++;
 
     return ret_node;
 }
@@ -165,11 +161,27 @@ tree_node_t* get_BLK(token_t* token_struct, int* tok_pos)
         (node -> data.key_words == T_RBRACE || node -> data.key_words == T_DOLLAR)))
         return NULL;
 
-    tree_node_t* op_node  = _SEP(NULL, NULL);
-    op_node -> left_node  = get_OP(token_struct, tok_pos);
-    op_node -> right_node = get_BLK(token_struct, tok_pos);
+    tree_node_t* left_op = get_OP(token_struct, tok_pos);
 
-    return op_node;
+    tree_node_t* sep_node = get_token(token_struct, *tok_pos);
+    if (sep_node != NULL && sep_node -> type == NODE_KEY && sep_node -> data.key_words == T_SEP)
+    {
+        (*tok_pos)++;
+        sep_node -> left_node  = left_op;
+        sep_node -> right_node = get_BLK(token_struct, tok_pos);
+        return sep_node;
+    }
+
+    tree_node_t* prev_tok = get_token(token_struct, *tok_pos - 1);
+    if (prev_tok != NULL && prev_tok -> type == NODE_KEY && prev_tok -> data.key_words == T_RBRACE)
+    {
+        prev_tok -> data.key_words = T_SEP;
+        prev_tok -> left_node      = left_op;
+        prev_tok -> right_node     = get_BLK(token_struct, tok_pos);
+        return prev_tok;
+    }
+
+    return NULL;
 }
 
 tree_node_t* get_OP(token_t* token_struct, int* tok_pos)
@@ -180,30 +192,10 @@ tree_node_t* get_OP(token_t* token_struct, int* tok_pos)
         if (node -> data.key_words == T_IF)         return get_IF_WHILE(token_struct, tok_pos);
         else if (node -> data.key_words == T_WHILE) return get_IF_WHILE(token_struct, tok_pos);
         else if (node -> data.key_words == T_RET)   return get_RET(token_struct, tok_pos);
-        else if (node -> data.key_words == T_CALL)
-        {
-            tree_node_t* temp = get_CALL(token_struct, tok_pos);
-            return temp;
-        }
-        else if (node -> data.key_words == T_SEP)
-        {
-            tree_node_t* expected_sep = get_token(token_struct, *tok_pos);
-            if ((expected_sep -> type != NODE_KEY) || (expected_sep -> data.key_words != T_SEP))
-                abort();
-            (*tok_pos)++;
-            return NULL;
-        }
+        else if (node -> data.key_words == T_CALL)  return get_CALL(token_struct, tok_pos);
+        else if (node -> data.key_words == T_SEP)   return NULL;
     }
-    else if (node -> type == NODE_ID)
-    {
-        tree_node_t* temp = get_A(token_struct, tok_pos);
-        if ((get_token(token_struct, *tok_pos) -> data).key_words != T_SEP)
-            abort();
-
-        (*tok_pos)++;
-
-        return temp;
-    }
+    else if (node -> type == NODE_ID) return get_A(token_struct, tok_pos);
 
     return NULL;
 }
