@@ -37,8 +37,6 @@ int main(const int argc, const char* argv[])
     error_status = save_tree(argv[2], &tree, &name_struct);
     ASSERT(tree, error_status);
 
-    tree_dump(&tree, &name_struct);
-
     error_status = destroy_everything(&tree, &name_struct);
     ASSERT(tree, error_status);
 

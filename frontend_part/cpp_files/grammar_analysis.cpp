@@ -112,10 +112,7 @@ tree_node_t* get_RET(token_t* token_struct, int* tok_pos)
     (*tok_pos)++;
 
     if (get_token(token_struct, *tok_pos) -> type == NODE_KEY && get_token(token_struct, *tok_pos) -> data.key_words == T_SEP)
-    {
-        (*tok_pos)++;
         return ret_node;
-    }
     ret_node -> left_node  = get_E(token_struct, tok_pos);
 
     return ret_node;
